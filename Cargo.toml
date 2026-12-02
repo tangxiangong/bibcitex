@@ -81,7 +81,7 @@ unicode-casefold = "0.2"
 unicode-normalization = "0.1"
 unicode-script = "0.5"
 unicode-segmentation = "1"
-uniffi = "0.32"
+uniffi = "0.33"
 url = "2"
 uuid = { version = "1", features = ["v4"] }
 windows = "0.62"
