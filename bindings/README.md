@@ -1,6 +1,6 @@
 # Rust bindings
 
-macOS uses Mozilla UniFFI 0.32 and its Swift generator. Windows uses
+macOS uses Mozilla UniFFI 0.33 and its Swift generator. Windows uses
 Interoptopus 0.16 and its C# generator. Each platform selects its own binding
 toolchain; both call the same Rust service, without duplicating business logic.
 
@@ -22,7 +22,7 @@ by the platform integration tests.
 
 The Xcode target invokes `bindings/generate-swift.sh` with its built Rust library
 and an output directory in DerivedData. Both the runtime crate and generator
-use `uniffi = "0.32"`; Cargo.lock currently resolves both to 0.32.2. Generation
+use `uniffi = "0.33"`; Cargo.lock currently resolves both to 0.33.0. Generation
 disables formatting and retains UniFFI checksums
 to detect mismatches. Generated files are consumed unchanged by the Swift host.
 

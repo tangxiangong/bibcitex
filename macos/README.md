@@ -4,7 +4,7 @@ Open **`macos/BibCiTeX.xcodeproj`**, select the shared **BibCiTeX** scheme, and 
 
 The checked-in project has three real targets:
 
-1. `RustBindings` builds `bibcitex-ffi` and runs the official UniFFI 0.32.2 generator.
+1. `RustBindings` builds `bibcitex-ffi` and runs the official UniFFI 0.33.0 generator.
 2. `BibCiTeXCore` compiles the generated Swift interface into a static Swift library.
 3. `BibCiTeX` compiles the SwiftUI/AppKit app and links both static libraries.
 

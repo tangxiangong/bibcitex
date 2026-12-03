@@ -18,7 +18,7 @@ case "${CONFIGURATION:-Debug}" in
     *) echo "error: Unsupported configuration: $CONFIGURATION" >&2; exit 1;;
 esac
 output="${BIBCITEX_BINDINGS_DIR:?Xcode must provide BIBCITEX_BINDINGS_DIR}"
-rust_build="${BIBCITEX_RUST_TARGET_DIR:-$output/rust-target}"
+rust_build="$("$cargo_bin" metadata --locked --no-deps --format-version 1 | /usr/bin/plutil -extract target_directory raw -o - -)"
 architectures="${ARCHS:?Xcode must provide its effective ARCHS}"
 echo "Building Rust bindings for: $architectures ($profile)"
 mkdir -p "$output/include" "$output/raw"
@@ -52,7 +52,7 @@ for architecture in $architectures; do
     if command -v rustup >/dev/null 2>&1 && ! rustup target list --installed | grep -Fxq "$rust_target"; then
         rustup target add "$rust_target"
     fi
-    cargo_args=(build --locked --manifest-path "$repo/Cargo.toml" --target-dir "$rust_build" -p bibcitex-ffi --target "$rust_target")
+    cargo_args=(build --locked --manifest-path "$repo/Cargo.toml" -p bibcitex-ffi --target "$rust_target")
     if [[ "$profile" == release ]]; then cargo_args+=(--release); fi
     "$cargo_bin" "${cargo_args[@]}"
     archive="$rust_build/$rust_target/$profile/libbibcitex_ffi.a"
@@ -60,7 +60,7 @@ for architecture in $architectures; do
     metadata_library="$rust_build/$rust_target/$profile/libbibcitex_ffi.dylib"
 done
 # Generate using the official UniFFI CLI; no hand-maintained Swift/C declarations.
-CARGO_TARGET_DIR="$rust_build" bash "$repo/bindings/generate-swift.sh" "$metadata_library" "$output/raw"
+bash "$repo/bindings/generate-swift.sh" "$metadata_library" "$output/raw"
 copy_changed() {
     if ! cmp -s "$1" "$2"; then cp "$1" "$2"; fi
 }

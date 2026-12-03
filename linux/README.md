@@ -1,6 +1,6 @@
 # BibCiTeX NSH desktop client
 
-`linux/` is the **NSH 0.7.0 mixed Rust + TSX client for macOS, Windows and
+`linux/` is the **NSH 0.8 mixed Rust + TSX client for macOS, Windows and
 Linux**. `App.tsx` owns the windows, stores and existing native-style UI; Rust
 exports library, search, tags, preferences, math and paste operations through
 `bibcitex/native`. The shared `bibcitex-service` remains the business core.
@@ -12,7 +12,7 @@ paste, compositor acceptance, or successful production update delivery.
 
 ## Commands
 
-Install the NSH CLI/runtime and stable Rust. CI downloads the latest official
+Install the NSH 0.8 CLI/runtime and stable Rust. CI downloads the latest official
 NSH release. From the repository root:
 
 ```sh
@@ -56,7 +56,8 @@ The root `localization/en.json` and `localization/zh-Hans.json` are the **only
 editable text catalogs**. The Cargo build script `src/assets_build.rs`:
 
 - stages existing artwork/SVGs inside `.nsh/resources/`;
-- generates ignored `locales/en.json` and `locales/zh-Hans.json`;
+- generates ignored `locales/en.json` and `locales/zh-Hans.json` and the key set
+  in `.nsh/generated/translations.ts` for NSH's typed translation lookup;
 - generates `.nsh/generated/config.ts` from `nsh.json` for version/channel policy.
 
 Do not edit or commit these outputs. The build script watches the sources and
@@ -103,8 +104,8 @@ on the next natural launch. The current session continues uninterrupted. Failed
 checks and downloads retry after fifteen minutes. The Settings switch, channel
 selector and manual restart action apply to whole-app updates only.
 
-When releasing the v0.7 host, use a build number higher than any shipped v0.6
-OTA build. This ensures the host starts with the new window entry point even
+When releasing a host upgrade, use a build number higher than any OTA build
+shipped on its feed. This lets the upgraded host start with its bundled code
 when an older OTA package is already installed.
 
 ### Publish an OTA build

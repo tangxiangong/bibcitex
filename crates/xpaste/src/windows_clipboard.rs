@@ -1,6 +1,6 @@
 use crate::clipboard::{Clipboard, WriteReceipt};
 use windows::Win32::{
-    Foundation::{GetLastError, GlobalFree, HANDLE, HGLOBAL, HWND, SetLastError, WIN32_ERROR},
+    Foundation::{ERROR_SUCCESS, GetLastError, GlobalFree, HANDLE, HGLOBAL, HWND, SetLastError},
     System::{
         DataExchange::{
             CloseClipboard, EmptyClipboard, EnumClipboardFormats, GetClipboardData,
@@ -106,10 +106,10 @@ impl Clipboard for Pasteboard {
         let mut format = 0;
         unsafe {
             loop {
-                SetLastError(WIN32_ERROR(0));
+                SetLastError(ERROR_SUCCESS);
                 format = EnumClipboardFormats(format);
                 if format == 0 {
-                    if GetLastError().0 != 0 {
+                    if GetLastError().is_err() {
                         return Err("Cannot enumerate clipboard formats".into());
                     }
                     break;

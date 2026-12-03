@@ -1,5 +1,9 @@
 //! Compile the root catalogs without interpreting punctuation as key hierarchy.
-use std::{collections::BTreeMap, fs, io, path::Path};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs, io,
+    path::Path,
+};
 
 use crate::locale_key::key;
 
@@ -29,10 +33,20 @@ pub(crate) fn template(source: &str) -> String {
     result
 }
 
+/// Stages the NSH locale catalogs and a TypeScript guard for their encoded keys.
+///
+/// `app` is the NSH project directory beside the shared `localization` directory.
+/// Returns `Ok(())` when the generated files match the shared catalogs.
+///
+/// # Errors
+///
+/// Returns an error if the catalogs cannot be read or parsed, encoding produces
+/// a collision, or the generated files cannot be written.
 pub(crate) fn generate(app: &Path) -> io::Result<()> {
     let target = app.join("locales");
     fs::create_dir_all(&target)?;
     println!("cargo:rerun-if-changed={}", target.display());
+    let mut keys = BTreeSet::new();
     for locale in ["en", "zh-Hans"] {
         let source = app.join(format!("../localization/{locale}.json"));
         let output = target.join(format!("{locale}.json"));
@@ -43,10 +57,36 @@ pub(crate) fn generate(app: &Path) -> io::Result<()> {
         if compiled.len() != catalog.len() {
             return Err(io::Error::other("Locale key collision"));
         }
+        keys.extend(compiled.keys().cloned());
         let bytes = serde_json::to_vec_pretty(&compiled)?;
         if fs::read(&output).ok().as_ref() != Some(&bytes) {
             fs::write(output, bytes)?;
         }
+    }
+    let generated = app.join(".nsh/generated");
+    fs::create_dir_all(&generated)?;
+    let output = generated.join("translations.ts");
+    println!("cargo:rerun-if-changed={}", output.display());
+    let typescript = format!(
+        r#"// Generated from the shared locale catalogs by locale_build.rs.
+import type {{ TranslationKey }} from "nsh/i18n";
+
+/** The encoded catalog keys as a set that accepts arbitrary strings for lookup. */
+const translationKeys: ReadonlySet<string> = new Set<TranslationKey>({});
+
+/**
+ * Checks a dynamic key against the catalogs used to generate NSH's translations.
+ * @param key The encoded catalog key to look up.
+ * @returns Whether the key is available in the catalogs.
+ */
+export function isTranslationKey(key: string): key is TranslationKey {{
+  return translationKeys.has(key);
+}}
+"#,
+        serde_json::to_string_pretty(&keys)?
+    );
+    if fs::read_to_string(&output).ok().as_ref() != Some(&typescript) {
+        fs::write(output, typescript)?;
     }
     Ok(())
 }

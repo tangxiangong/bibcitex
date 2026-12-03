@@ -1,5 +1,6 @@
 import { effect, locale, localeSettings, signal } from "nsh";
 import { availableLocales, setLocale, t } from "nsh/i18n";
+import { isTranslationKey } from "../../.nsh/generated/translations";
 
 /** The languages a user can pick in Settings. */
 export type LanguagePreference = "system" | "zh-Hans" | "en";
@@ -48,6 +49,7 @@ export function format(template: string, args: readonly unknown[]): string {
 
 export function translate(key: string, lang: Language, args: readonly unknown[] = []): string {
   const encoded = encodedKey(key);
+  if (!isTranslationKey(encoded)) return format(key, args);
   const template = t(encoded, { locale: lang });
   if (template === `${lang}.${encoded}`) return format(key, args);
   const options: { locale: string; [name: string]: unknown } = { locale: lang, pct: "%" };
