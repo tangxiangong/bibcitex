@@ -1,6 +1,6 @@
 # BibCiTeX NSH desktop client
 
-`linux/` is the **NSH 0.8 mixed Rust + TSX client for macOS, Windows and
+`linux/` is the **NSH 0.9 mixed Rust + TSX client for macOS, Windows and
 Linux**. `App.tsx` owns the windows, stores and existing native-style UI; Rust
 exports library, search, tags, preferences, math and paste operations through
 `bibcitex/native`. The shared `bibcitex-service` remains the business core.
@@ -12,8 +12,9 @@ paste, compositor acceptance, or successful production update delivery.
 
 ## Commands
 
-Install the NSH 0.8 CLI/runtime and stable Rust. CI downloads the latest official
-NSH release. From the repository root:
+Install the NSH 0.9 CLI/runtime and stable Rust. From an NSH 0.8 installation,
+run `nsh update` to upgrade the CLI. Starting with 0.9, use `nsh upgrade` for CLI
+upgrades. CI downloads the latest official NSH release. From the repository root:
 
 ```sh
 just nsh-check
@@ -112,12 +113,14 @@ when an older OTA package is already installed.
 
 Dispatch **Publish NSH code update** on the revision to distribute. Supply a
 build number higher than the host and previous OTA builds, and release notes.
-The signing CLI sets its runtime version as the package minimum.
+The workflow uses the signing CLI's version as the package minimum. Hosts
+built with NSH 0.8 need a full host upgrade to receive packages built with 0.9.
 The workflow signs a `.nshpkg` and its manifest, uploads the immutable package
-to COS, then advances the feed. A new application version or GitHub Release is
-not required. The feed directory `1` identifies the native bridge compatibility
-generation. If new code requires exports missing from installed hosts, ship a
-host with a new feed directory before publishing code for that generation.
+to COS, then advances the feed. Compatible hosts receive these updates
+independently of application versions and GitHub Releases. The feed directory
+`1` identifies the native bridge compatibility generation. If new code
+requires exports missing from installed hosts, ship a host with a new feed
+directory before publishing code for that generation.
 
 The GitHub `release` environment holds `NSH_OTA_MANIFEST_KEY` and
 `NSH_OTA_RELEASE_KEY` as secrets and `NSH_OTA_RELEASE_CERT` as a variable.
