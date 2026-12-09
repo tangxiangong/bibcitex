@@ -1,0 +1,109 @@
+<vbox xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+      xmlns:html="http://www.w3.org/1999/xhtml"
+      id="bibcitex-quickcite-prefs"
+      onload="bibcitexPrefsInit()">
+  <groupbox>
+    <label><html:h2>BibCiTeX 快捷引用</html:h2></label>
+
+    <hbox align="center" style="margin: 6px 0; gap: 8px;">
+      <label value="全局快捷键：" style="width: 110px;"/>
+      <html:input id="bctx-hotkey" type="text" placeholder="Option+Shift+C" style="width: 180px; padding: 4px 6px;"/>
+      <button label="应用" oncommand="bibcitexPrefsSave()"/>
+    </hbox>
+
+    <hbox align="center" style="margin: 6px 0; gap: 8px;">
+      <label value="默认引用格式：" style="width: 110px;"/>
+      <html:select id="bctx-format" onchange="bibcitexPrefsSave()">
+        <html:option value="raw">key</html:option>
+        <html:option value="cite">\cite</html:option>
+        <html:option value="citep">\citep (natbib)</html:option>
+        <html:option value="citet">\citet (natbib)</html:option>
+        <html:option value="autocite">\autocite (biblatex)</html:option>
+        <html:option value="parencite">\parencite (biblatex)</html:option>
+        <html:option value="textcite">\textcite (biblatex)</html:option>
+        <html:option value="footcite">\footcite (biblatex)</html:option>
+        <html:option value="typst">@key</html:option>
+        <html:option value="typst-cite">#cite</html:option>
+        <html:option value="typst-prose">#cite (正文引用)</html:option>
+      </html:select>
+      <html:select id="bctx-mode" onchange="bibcitexPrefsSave()">
+        <html:option value="merged">合并输出</html:option>
+        <html:option value="individual">逐项输出</html:option>
+      </html:select>
+    </hbox>
+
+    <hbox align="center" style="margin: 8px 0; gap: 8px;">
+      <label value="macOS 权限状态：" style="width: 110px;"/>
+      <description id="bctx-status">正在检测…</description>
+    </hbox>
+
+    <hbox style="margin-top: 8px; gap: 8px;">
+      <button label="重新检测权限" oncommand="bibcitexPrefsCheckPerms()"/>
+      <button label="重新同步文献索引" oncommand="bibcitexPrefsResync()"/>
+      <button label="打开搜索窗测试" oncommand="bibcitexPrefsOpen()"/>
+    </hbox>
+  </groupbox>
+
+  <html:script>
+    function bibcitexApi() {
+      return Zotero.BibCiTeXQuickCite;
+    }
+
+    function bibcitexRenderStatus() {
+      const api = bibcitexApi();
+      const statusEl = document.getElementById("bctx-status");
+      if (!api || !statusEl) return;
+      const st = api.getStatus();
+      const parts = [];
+      parts.push(st.running ? "后台组件运行中" : "后台组件未运行");
+      parts.push(st.accessibilityTrusted ? "辅助功能已授权" : "未授予辅助功能权限（请到 系统设置 → 隐私与安全性 → 辅助功能 授权）");
+      if (st.hotkeyError) {
+        parts.push("快捷键错误：" + st.hotkeyError);
+      } else if (st.hotkeyRegistered) {
+        parts.push("快捷键已注册：" + st.hotkey);
+      }
+      if (st.lastError) {
+        parts.push("错误：" + st.lastError);
+      }
+      statusEl.textContent = parts.join(" · ");
+    }
+
+    function bibcitexPrefsInit() {
+      const api = bibcitexApi();
+      if (!api) return;
+      const cfg = api.getConfig();
+      document.getElementById("bctx-hotkey").value = cfg.hotkey;
+      document.getElementById("bctx-format").value = cfg.format;
+      document.getElementById("bctx-mode").value = cfg.mode;
+      api.checkPermissions();
+      setTimeout(bibcitexRenderStatus, 150);
+    }
+
+    function bibcitexPrefsSave() {
+      const api = bibcitexApi();
+      if (!api) return;
+      api.updateConfig({
+        hotkey: document.getElementById("bctx-hotkey").value,
+        format: document.getElementById("bctx-format").value,
+        mode: document.getElementById("bctx-mode").value,
+      });
+      setTimeout(bibcitexRenderStatus, 150);
+    }
+
+    function bibcitexPrefsCheckPerms() {
+      const api = bibcitexApi();
+      api?.checkPermissions();
+      setTimeout(bibcitexRenderStatus, 150);
+    }
+
+    function bibcitexPrefsResync() {
+      const api = bibcitexApi();
+      api?.resync();
+    }
+
+    function bibcitexPrefsOpen() {
+      const api = bibcitexApi();
+      api?.openPicker();
+    }
+  </html:script>
+</vbox>

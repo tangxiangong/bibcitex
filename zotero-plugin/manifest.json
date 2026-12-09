@@ -1,0 +1,14 @@
+{
+  "manifest_version": 2,
+  "name": "BibCiTeX Quick Cite",
+  "version": "0.1.0",
+  "description": "通过全局快捷键搜索 Zotero 文献库并跨应用插入引用",
+  "author": "BibCiTeX Contributors",
+  "applications": {
+    "zotero": {
+      "id": "bibcitex-quickcite@bibcitex.org",
+      "strict_min_version": "10.0a1",
+      "strict_max_version": "10.*"
+    }
+  }
+}
